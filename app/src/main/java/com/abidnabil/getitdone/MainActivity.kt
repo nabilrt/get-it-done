@@ -32,12 +32,20 @@ class MainActivity : AppCompatActivity() {
         }.attach()
 
         binding.fab.setOnClickListener {
-            val dialogBinding = DialogAddTaskBinding.inflate(layoutInflater)
-
-            MaterialAlertDialogBuilder(this).setTitle("Add Task").setView(dialogBinding.root)
-                .setPositiveButton("Save") { _, _ -> {} }.setNegativeButton("Cancel", null).show()
+            showAddTaskDialog()
         }
 
+        val database= GetITDoneDatabase.createDatabase(context = this)
+
+
+
+    }
+
+    private fun showAddTaskDialog() {
+        val dialogBinding = DialogAddTaskBinding.inflate(layoutInflater)
+
+        MaterialAlertDialogBuilder(this).setTitle("Add Task").setView(dialogBinding.root)
+            .setPositiveButton("Save") { _, _ -> {} }.setNegativeButton("Cancel", null).show()
     }
 
     inner class PagerAdapter(activity: FragmentActivity) : FragmentStateAdapter(activity) {
