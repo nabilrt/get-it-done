@@ -1,6 +1,8 @@
 package com.abidnabil.getitdone
 
 import android.os.Bundle
+import android.view.View
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -10,11 +12,20 @@ import androidx.fragment.app.FragmentActivity
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.abidnabil.getitdone.databinding.ActivityMainBinding
 import com.abidnabil.getitdone.databinding.DialogAddTaskBinding
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayoutMediator
+import kotlin.concurrent.thread
+import androidx.core.view.isVisible
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
+    private lateinit var database: GetITDoneDatabase
+    private val taskDao: TaskDao by lazy {
+        database.getTaskDao()
+
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -35,8 +46,7 @@ class MainActivity : AppCompatActivity() {
             showAddTaskDialog()
         }
 
-        val database= GetITDoneDatabase.createDatabase(context = this)
-
+        database = GetITDoneDatabase.createDatabase(context = this)
 
 
     }
@@ -44,8 +54,29 @@ class MainActivity : AppCompatActivity() {
     private fun showAddTaskDialog() {
         val dialogBinding = DialogAddTaskBinding.inflate(layoutInflater)
 
-        MaterialAlertDialogBuilder(this).setTitle("Add Task").setView(dialogBinding.root)
-            .setPositiveButton("Save") { _, _ -> {} }.setNegativeButton("Cancel", null).show()
+        val dialog = BottomSheetDialog(this)
+        dialog.setContentView(dialogBinding.root)
+        dialogBinding.buttonShowDetails.setOnClickListener {
+            if (dialogBinding.editTextTaskDetails.isVisible) {
+                dialogBinding.editTextTaskDetails.visibility = View.GONE
+            } else {
+                dialogBinding.editTextTaskDetails.visibility = View.VISIBLE
+            }
+        }
+
+        dialogBinding.buttonSave.setOnClickListener {
+            val task = Task(
+                title = dialogBinding.editTextTaskTitle.text.toString(),
+                description = dialogBinding.editTextTaskDetails.text.toString(),
+            )
+
+            thread {
+                taskDao.createTask(task)
+
+            }
+            dialog.dismiss()
+        }
+        dialog.show()
     }
 
     inner class PagerAdapter(activity: FragmentActivity) : FragmentStateAdapter(activity) {
